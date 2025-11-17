@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contador Navideño</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0b4619 0%, #1a6b2c 50%, #0b4619 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Elementos decorativos de fondo */
+        .snowflakes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .snowflake {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            opacity: 0;
+            animation: snowfall linear infinite;
+        }
+
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .christmas-ball {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.3);
+            animation: float 6s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+            }
+        }
+
+        .container {
+            background: rgba(10, 30, 15, 0.85);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            max-width: 900px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: container-appear 1s ease-out;
+        }
+
+        @keyframes container-appear {
+            0% {
+                opacity: 0;
+                transform: translateY(30px) scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            color: #ffd700;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+            letter-spacing: 2px;
+            animation: title-glow 2s infinite alternate;
+        }
+
+        @keyframes title-glow {
+            from {
+                text-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+            }
+            to {
+                text-shadow: 0 0 25px rgba(255, 215, 0, 1), 0 0 35px rgba(255, 215, 0, 0.8);
+            }
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 40px;
+            color: #ffedcc;
+            opacity: 0.9;
+        }
+
+        .countdown-container {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+
+        .time-unit {
+            background: linear-gradient(145deg, #b30000, #8b0000);
+            border-radius: 15px;
+            padding: 25px 15px;
+            width: 180px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: unit-appear 0.8s ease-out backwards;
+        }
+
+        .time-unit:nth-child(1) { animation-delay: 0.2s; }
+        .time-unit:nth-child(2) { animation-delay: 0.4s; }
+        .time-unit:nth-child(3) { animation-delay: 0.6s; }
+
+        @keyframes unit-appear {
+            0% {
+                opacity: 0;
+                transform: translateY(30px) scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .time-unit:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .time-unit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(to right, #ffd700, #ffed4e, #ffd700);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+        }
+
+        .time-value {
+            font-size: 4.5rem;
+            font-weight: 800;
+            margin: 15px 0;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-variant-numeric: tabular-nums;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .time-label {
+            font-size: 1.4rem;
+            color: #ffd700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .separator {
+            align-self: center;
+            font-size: 3rem;
+            color: #ffd700;
+            animation: blink 2s infinite;
+            display: flex;
+            align-items: center;
+        }
+
+        @keyframes blink {
+            0%, 50% {
+                opacity: 1;
+            }
+            51%, 100% {
+                opacity: 0.3;
+            }
+        }
+
+        .message {
+            font-size: 1.6rem;
+            margin-top: 30px;
+            color: #ffedcc;
+            padding: 15px 30px;
+            background: rgba(179, 0, 0, 0.2);
+            border-radius: 50px;
+            display: inline-block;
+            animation: message-pulse 3s infinite;
+        }
+
+        @keyframes message-pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(255, 215, 0, 0);
+            }
+        }
+
+        .santa-hat {
+            position: absolute;
+            top: -40px;
+            right: 50px;
+            font-size: 80px;
+            transform: rotate(15deg);
+            filter: drop-shadow(2px 4px 6px rgba(0, 0, 0, 0.5));
+            animation: hat-wobble 3s ease-in-out infinite;
+            z-index: 10;
+        }
+
+        @keyframes hat-wobble {
+            0%, 100% {
+                transform: rotate(15deg);
+            }
+            50% {
+                transform: rotate(25deg);
+            }
+        }
+
+        .instructions {
+            margin-top: 40px;
+            font-size: 1.1rem;
+            color: #a8e6a8;
+            max-width: 600px;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .footer {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: #88cc88;
+            opacity: 0.7;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .countdown-container {
+                gap: 15px;
+            }
+            
+            .time-unit {
+                width: 140px;
+                padding: 20px 10px;
+            }
+            
+            .time-value {
+                font-size: 3.5rem;
+            }
+            
+            .time-label {
+                font-size: 1.1rem;
+            }
+            
+            .separator {
+                font-size: 2.5rem;
+            }
+            
+            .message {
+                font-size: 1.3rem;
+            }
+            
+            .santa-hat {
+                font-size: 60px;
+                right: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .countdown-container {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+            
+            .time-unit {
+                width: 100%;
+                max-width: 200px;
+            }
+            
+            .separator {
+                display: none;
+            }
+            
+            .santa-hat {
+                font-size: 50px;
+                top: -30px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="snowflakes" id="snowflakes"></div>
+    <div class="christmas-balls" id="christmas-balls"></div>
+    
+    <div class="container">
+        <div class="santa-hat">🎅</div>
+        
+        <h1>CONTADOR NAVIDEÑO</h1>
+        <p class="subtitle">¡Falta poco para celebrar la Navidad!</p>
+        
+        <div class="countdown-container">
+            <div class="time-unit">
+                <div class="time-value" id="days">00</div>
+                <div class="time-label">Días</div>
+            </div>
+            <div class="separator">:</div>
+            <div class="time-unit">
+                <div class="time-value" id="hours">00</div>
+                <div class="time-label">Horas</div>
+            </div>
+            <div class="separator">:</div>
+            <div class="time-unit">
+                <div class="time-value" id="minutes">00</div>
+                <div class="time-label">Minutos</div>
+            </div>
+        </div>
+        
+        <div class="message" id="message">¡El espíritu navideño está en el aire!</div>
+        
+        <p class="instructions">Este contador se actualiza automáticamente cada minuto. ¡Comparte la cuenta regresiva con tus amigos y familiares!</p>
+        
+        <p class="footer">Diseñado con ❤️ por univerdesign</p>
+    </div>
+
+    <script>
+        // Fecha objetivo: 24 de diciembre de 2025
+        const targetDate = new Date('December 24, 2025 00:00:00').getTime();
+        
+        // Elementos DOM
+        const daysElement = document.getElementById('days');
+        const hoursElement = document.getElementById('hours');
+        const minutesElement = document.getElementById('minutes');
+        const messageElement = document.getElementById('message');
+        
+        // Crear copos de nieve
+        function createSnowflakes() {
+            const snowflakesContainer = document.getElementById('snowflakes');
+            const snowflakeCount = 60;
+            
+            for (let i = 0; i < snowflakeCount; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.classList.add('snowflake');
+                
+                // Tamaño aleatorio
+                const size = Math.random() * 5 + 3;
+                snowflake.style.width = `${size}px`;
+                snowflake.style.height = `${size}px`;
+                
+                // Posición inicial aleatoria
+                snowflake.style.left = `${Math.random() * 100}%`;
+                
+                // Duración y retardo de animación aleatorios
+                const duration = Math.random() * 10 + 5;
+                const delay = Math.random() * 5;
+                snowflake.style.animationDuration = `${duration}s`;
+                snowflake.style.animationDelay = `${delay}s`;
+                
+                snowflakesContainer.appendChild(snowflake);
+            }
+        }
+        
+        // Crear esferas navideñas flotantes
+        function createChristmasBalls() {
+            const ballsContainer = document.getElementById('christmas-balls');
+            const ballCount = 15;
+            const colors = ['#ff0000', '#ffd700', '#ffffff', '#00aaff', '#ff00ff'];
+            
+            for (let i = 0; i < ballCount; i++) {
+                const ball = document.createElement('div');
+                ball.classList.add('christmas-ball');
+                
+                // Color aleatorio
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                ball.style.backgroundColor = color;
+                
+                // Tamaño aleatorio
+                const size = Math.random() * 25 + 15;
+                ball.style.width = `${size}px`;
+                ball.style.height = `${size}px`;
+                
+                // Posición inicial aleatoria
+                ball.style.left = `${Math.random() * 100}%`;
+                ball.style.top = `${Math.random() * 100}%`;
+                
+                // Duración y retardo de animación aleatorios
+                const duration = Math.random() * 10 + 10;
+                const delay = Math.random() * 5;
+                ball.style.animationDuration = `${duration}s`;
+                ball.style.animationDelay = `${delay}s`;
+                
+                ballsContainer.appendChild(ball);
+            }
+        }
+        
+        // Actualizar contador
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const timeLeft = targetDate - now;
+            
+            if (timeLeft < 0) {
+                daysElement.textContent = '00';
+                hoursElement.textContent = '00';
+                minutesElement.textContent = '00';
+                messageElement.textContent = '¡Feliz Navidad 2025! 🎄🎅';
+                // Agregar confeti o animación especial
+                return;
+            }
+            
+            // Cálculos de tiempo
+            const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+            
+            // Actualizar elementos DOM
+            daysElement.textContent = days < 10 ? '0' + days : days;
+            hoursElement.textContent = hours < 10 ? '0' + hours : hours;
+            minutesElement.textContent = minutes < 10 ? '0' + minutes : minutes;
+            
+            // Actualizar mensaje según el tiempo restante
+            if (days === 0 && hours === 0 && minutes < 60) {
+                messageElement.textContent = '¡Ya casi es Navidad! Prepara los regalos 🎁';
+            } else if (days === 0 && hours < 24) {
+                messageElement.textContent = '¡Últimas horas! El espíritu navideño está en su punto máximo';
+            } else if (days < 7) {
+                messageElement.textContent = '¡Solo queda una semana! La emoción crece';
+            } else if (days < 30) {
+                messageElement.textContent = '¡Se acerca la Navidad! Empieza la cuenta atrás final';
+            } else if (days < 60) {
+                messageElement.textContent = '¡Falta poco más de un mes! Prepara la decoración';
+            } else if (days < 100) {
+                messageElement.textContent = '¡Ya se acerca Diciembre! El espíritu navideño está en el aire';
+            } else {
+                messageElement.textContent = '¡La cuenta regresiva ha comenzado! Disfruta del camino a la Navidad';
+            }
+        }
+        
+        // Inicializar
+        createSnowflakes();
+        createChristmasBalls();
+        updateCountdown();
+        
+        // Actualizar cada minuto
+        setInterval(updateCountdown, 60000);
+        
+        // Efecto de interacción al hacer clic en las unidades de tiempo
+        document.querySelectorAll('.time-unit').forEach(unit => {
+            unit.addEventListener('click', function() {
+                this.style.animation = 'none';
+                setTimeout(() => {
+                    this.style.animation = 'unit-appear 0.8s ease-out, pulse 1.5s infinite';
+                }, 10);
+            });
+        });
+    </script>
+</body>
+</html>
